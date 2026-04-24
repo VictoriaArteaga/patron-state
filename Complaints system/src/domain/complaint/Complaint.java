@@ -2,15 +2,17 @@ package domain.complaint;
 
 import domain.state.RegisteredComplaint;
 
-// Representa un reclamo de servicio de internet y mantiene una referencia al estado actual.
+// Context del patrón State.
+// Mantiene los datos del reclamo y una referencia al estado actual,
+// delegándole toda la lógica de transición y de asignación de agente.
 public class Complaint {
 
-    private String id;
-    private String clientName;
-    private String serviceType;
-    private String description;
+    private final String id;
+    private final String clientName;
+    private final String serviceType;
+    private final String description;
+    private final String createdDate;
     private String assignedAgent;
-    private String createdDate;
 
     // Referencia al estado actual del reclamo.
     private ComplaintState state;
@@ -26,7 +28,7 @@ public class Complaint {
         this.state = new RegisteredComplaint();
     }
 
-    // Cambia el estado actual del reclamo (llamado por los estados concretos).
+    // Permite que los estados concretos realicen la transición al siguiente estado.
     public void setState(ComplaintState state) {
         this.state = state;
     }
@@ -51,6 +53,10 @@ public class Complaint {
         return description;
     }
 
+    public String getCreatedDate() {
+        return createdDate;
+    }
+
     public String getAssignedAgent() {
         return assignedAgent;
     }
@@ -59,30 +65,26 @@ public class Complaint {
         this.assignedAgent = assignedAgent;
     }
 
-    public String getCreatedDate() {
-        return createdDate;
+    // --- Acciones del reclamo: delegan en el estado actual y retornan su resultado ---
+
+    public TransitionResult review() {
+        return state.review(this);
     }
 
-    // Métodos que delegan el comportamiento al estado actual.
-
-    public void register() {
-        state.register(this);
+    public TransitionResult process() {
+        return state.process(this);
     }
 
-    public void review() {
-        state.review(this);
+    public TransitionResult resolve() {
+        return state.resolve(this);
     }
 
-    public void process() {
-        state.process(this);
+    public TransitionResult close() {
+        return state.close(this);
     }
 
-    public void resolve() {
-        state.resolve(this);
-    }
-
-    public void close() {
-        state.close(this);
+    public TransitionResult assignAgent(String agentName) {
+        return state.assignAgent(this, agentName);
     }
 
     @Override

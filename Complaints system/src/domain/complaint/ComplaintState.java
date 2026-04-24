@@ -1,22 +1,25 @@
 package domain.complaint;
 
+// Interfaz del patrón State.
+// Define las acciones que cualquier estado concreto debe manejar.
+// Cada método retorna un TransitionResult que indica si la acción fue aceptada.
 public interface ComplaintState {
 
-    // Registrar el reclamo.
-    void register(Complaint complaint);
-
     // Enviar el reclamo a revisión.
-    void review(Complaint complaint);
+    TransitionResult review(Complaint complaint);
 
     // Poner el reclamo en proceso.
-    void process(Complaint complaint);
+    TransitionResult process(Complaint complaint);
 
     // Resolver el reclamo.
-    void resolve(Complaint complaint);
+    TransitionResult resolve(Complaint complaint);
 
     // Cerrar el reclamo.
-    void close(Complaint complaint);
+    TransitionResult close(Complaint complaint);
 
-    // Obtener el nombre del estado actual.
+    // Asignar un agente al reclamo: cada estado decide si la acción es válida.
+    TransitionResult assignAgent(Complaint complaint, String agentName);
+
+    // Identificador corto del estado (uso interno).
     String getStateName();
 }

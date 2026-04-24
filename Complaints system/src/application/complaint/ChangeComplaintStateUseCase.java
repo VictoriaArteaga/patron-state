@@ -1,45 +1,26 @@
 package application.complaint;
 
 import domain.complaint.Complaint;
+import domain.complaint.TransitionResult;
 
-// Caso de uso: Cambiar el estado de un reclamo.
-// Aplica el patrón State: el Complaint delega la acción a su estado actual,
-// y es el estado el que decide si la transición es válida.
+// Caso de uso: cambiar el estado de un reclamo.
+// El caso de uso ya no decide si la transición es válida: el Complaint delega
+// al estado actual, que retorna el TransitionResult correspondiente.
 public class ChangeComplaintStateUseCase {
 
-    // Ejecuta el cambio de estado según la acción recibida.
-    // Retorna un mensaje en español indicando el resultado.
-    public String execute(Complaint complaint, String action) {
-        // Guardamos el estado anterior para comparar después del intento de transición.
-        String previousState = complaint.getState().getStateName();
-
-        // Se delega la acción al objeto Complaint, que a su vez delega a su estado actual.
+    // Ejecuta la acción solicitada y propaga el resultado tal cual.
+    public TransitionResult execute(Complaint complaint, String action) {
         switch (action) {
             case "review":
-                complaint.review();
-                break;
+                return complaint.review();
             case "process":
-                complaint.process();
-                break;
+                return complaint.process();
             case "resolve":
-                complaint.resolve();
-                break;
+                return complaint.resolve();
             case "close":
-                complaint.close();
-                break;
+                return complaint.close();
             default:
-                return "Acción desconocida: " + action;
-        }
-
-        // Se compara el estado resultante con el anterior para construir el mensaje.
-        String currentState = complaint.getState().getStateName();
-        if (!previousState.equals(currentState)) {
-            return "Estado cambiado: "
-                    + ComplaintStateLabel.of(previousState)
-                    + " → "
-                    + ComplaintStateLabel.of(currentState);
-        } else {
-            return "El estado no cambió. Estado actual: " + ComplaintStateLabel.of(currentState);
+                return TransitionResult.failure("Acción desconocida: " + action);
         }
     }
 }

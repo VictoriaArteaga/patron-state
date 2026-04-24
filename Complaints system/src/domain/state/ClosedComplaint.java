@@ -2,38 +2,34 @@ package domain.state;
 
 import domain.complaint.Complaint;
 import domain.complaint.ComplaintState;
+import domain.complaint.TransitionResult;
 
-// Estado concreto: Cerrado.
+// Estado concreto: Cerrado. Es un estado terminal: no admite más transiciones.
 public class ClosedComplaint implements ComplaintState {
 
     @Override
-    public void register(Complaint complaint) {
-        // No se puede registrar un reclamo ya cerrado.
-        System.out.println("Cannot register. The complaint is already closed.");
+    public TransitionResult review(Complaint complaint) {
+        return TransitionResult.failure("No se puede revisar. El reclamo ya está cerrado.");
     }
 
     @Override
-    public void review(Complaint complaint) {
-        // No se puede revisar un reclamo ya cerrado.
-        System.out.println("Cannot review. The complaint is already closed.");
+    public TransitionResult process(Complaint complaint) {
+        return TransitionResult.failure("No se puede procesar. El reclamo ya está cerrado.");
     }
 
     @Override
-    public void process(Complaint complaint) {
-        // No se puede procesar un reclamo ya cerrado.
-        System.out.println("Cannot process. The complaint is already closed.");
+    public TransitionResult resolve(Complaint complaint) {
+        return TransitionResult.failure("No se puede resolver. El reclamo ya está cerrado.");
     }
 
     @Override
-    public void resolve(Complaint complaint) {
-        // No se puede resolver un reclamo ya cerrado.
-        System.out.println("Cannot resolve. The complaint is already closed.");
+    public TransitionResult close(Complaint complaint) {
+        return TransitionResult.failure("El reclamo ya está cerrado.");
     }
 
     @Override
-    public void close(Complaint complaint) {
-        // Ya está cerrado.
-        System.out.println("The complaint is already closed.");
+    public TransitionResult assignAgent(Complaint complaint, String agentName) {
+        return TransitionResult.failure("No se puede asignar un agente: el reclamo ya está cerrado.");
     }
 
     @Override

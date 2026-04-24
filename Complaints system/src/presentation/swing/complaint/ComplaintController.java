@@ -5,11 +5,14 @@ import application.complaint.ChangeComplaintStateUseCase;
 import application.complaint.CreateComplaintUseCase;
 import application.complaint.ListComplaintsUseCase;
 import domain.complaint.Complaint;
+import domain.complaint.TransitionResult;
 
 import java.time.LocalDate;
 import java.util.List;
 
-
+// Controlador de la capa de presentación.
+// Conecta la vista con los casos de uso y propaga el TransitionResult
+// para que la vista pueda distinguir éxito/fracaso.
 public class ComplaintController {
 
     private final CreateComplaintUseCase createComplaintUseCase;
@@ -27,23 +30,23 @@ public class ComplaintController {
         this.listComplaintsUseCase = listComplaintsUseCase;
     }
 
-    // Crea un nuevo reclamo con la fecha actual
+    // Crea un nuevo reclamo con la fecha actual.
     public Complaint createComplaint(String id, String clientName, String serviceType, String description) {
         String createdDate = LocalDate.now().toString();
         return createComplaintUseCase.execute(id, clientName, serviceType, description, createdDate);
     }
 
-    // Cambia el estado de un reclamo (delega al patrón State)
-    public String changeState(Complaint complaint, String action) {
+    // Cambia el estado de un reclamo y retorna el resultado de la operación.
+    public TransitionResult changeState(Complaint complaint, String action) {
         return changeComplaintStateUseCase.execute(complaint, action);
     }
 
-    // Asigna un agente a un reclamo
-    public String assignAgent(Complaint complaint, String agentName) {
+    // Asigna un agente a un reclamo y retorna el resultado de la operación.
+    public TransitionResult assignAgent(Complaint complaint, String agentName) {
         return assignComplaintUseCase.execute(complaint, agentName);
     }
 
-    // Obtiene la lista completa de reclamos
+    // Retorna la lista completa de reclamos almacenados.
     public List<Complaint> getAllComplaints() {
         return listComplaintsUseCase.execute();
     }

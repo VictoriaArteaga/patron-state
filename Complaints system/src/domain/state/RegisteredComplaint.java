@@ -2,39 +2,38 @@ package domain.state;
 
 import domain.complaint.Complaint;
 import domain.complaint.ComplaintState;
+import domain.complaint.TransitionResult;
 
-// Estado concreto: Registrado.
+// Estado concreto: Registrado (estado inicial).
 public class RegisteredComplaint implements ComplaintState {
 
     @Override
-    public void register(Complaint complaint) {
-        // El reclamo ya fue registrado, no se puede volver a registrar.
-        System.out.println("The complaint is already registered.");
-    }
-
-    @Override
-    public void review(Complaint complaint) {
-        // Transición válida: Registrado -> En revisión.
-        System.out.println("The complaint is now under review.");
+    public TransitionResult review(Complaint complaint) {
+        // Transición válida: Registrado → En revisión.
         complaint.setState(new UnderReviewComplaint());
+        return TransitionResult.success("El reclamo pasó a 'En revisión'.");
     }
 
     @Override
-    public void process(Complaint complaint) {
-        // No se puede procesar sin antes revisar
-        System.out.println("Cannot process. The complaint must be reviewed first.");
+    public TransitionResult process(Complaint complaint) {
+        return TransitionResult.failure("No se puede procesar. El reclamo debe pasar primero a revisión.");
     }
 
     @Override
-    public void resolve(Complaint complaint) {
-        // No se puede resolver sin antes revisar y procesar.
-        System.out.println("Cannot resolve. The complaint must be reviewed and processed first.");
+    public TransitionResult resolve(Complaint complaint) {
+        return TransitionResult.failure("No se puede resolver. El reclamo debe revisarse y procesarse primero.");
     }
 
     @Override
-    public void close(Complaint complaint) {
-        // No se puede cerrar sin antes resolver.
-        System.out.println("Cannot close. The complaint has not been resolved yet.");
+    public TransitionResult close(Complaint complaint) {
+        return TransitionResult.failure("No se puede cerrar. El reclamo aún no ha sido resuelto.");
+    }
+
+    @Override
+    public TransitionResult assignAgent(Complaint complaint, String agentName) {
+        return TransitionResult.failure(
+                "No se puede asignar un agente: el reclamo está 'Registrado'. "
+                        + "Debe estar en 'En revisión' o 'En proceso'.");
     }
 
     @Override
